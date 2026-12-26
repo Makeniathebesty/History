@@ -95,8 +95,9 @@ public class CPHInline
                         e.time = rollTime;
                 }
 
-                // Увеличиваем общий счётчик круток на 1 за каждую крутку (независимо от ранга)
-                data.stats.totalPulls++;
+                // Увеличиваем общий счётчик круток на количество круток в этом батче
+                // (все ранги, включая B)
+                data.stats.totalPulls += incomingEntries.Count;
 
                 MergeEntries(data.entries, incomingEntries);
                 RebuildCollection(data);
