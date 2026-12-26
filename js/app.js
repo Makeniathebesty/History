@@ -53,8 +53,9 @@ const btnClearSearch = document.getElementById("btnClearSearch");
 // Сводка
 const summaryName = document.getElementById("summaryName");
 const statPulls = document.getElementById("statPulls");
-const statOwned = document.getElementById("statOwned");
-const statTotal = document.getElementById("statTotal");
+const statSLimited = document.getElementById("statSLimited");
+const statS = document.getElementById("statS");
+const statA = document.getElementById("statA");
 const statPity = document.getElementById("statPity");
 
 // Создаём overlay для закрытия панели при клике снаружи
@@ -70,11 +71,13 @@ async function loadData() {
     const charsResp = await fetch("data/characters.json");
     if (!charsResp.ok) throw new Error("Не удалось загрузить characters.json");
     characters = await charsResp.json();
+    console.log("characters loaded:", characters.length);
 
     // Реальные данные Streamer.bot с анти-кэшем
     const rawResp = await fetch(`sp_gacha_data.json?t=${Date.now()}`);
     if (!rawResp.ok) throw new Error("Не удалось загрузить sp_gacha_data.json");
     const rawData = await rawResp.json();
+    console.log("players loaded:", Object.keys(rawData).length);
 
     // Строим список игроков из ключей sp_gacha_data.json
     players = Object.keys(rawData).map(nick => {
@@ -207,6 +210,15 @@ function findCharacterByName(name) {
 }
 
 /**
+ * Форматировать счетчик копий персонажа: M0, M1... M6, M6+3 (после 6 дублей пишет +N)
+ */
+function formatCopyCount(count) {
+  if (count <= 1) return "M0";
+  if (count <= 7) return `M${count - 1}`;
+  return `M6+${count - 7}`;
+}
+
+/**
  * Считать, сколько раз персонаж выпал у игрока (учитывая дубликаты, case-insensitive).
  */
 function countCharForPlayer(player, charName) {
@@ -217,13 +229,23 @@ function countCharForPlayer(player, charName) {
 
 /**
  * Отрисовать сетку персонажей для конкретного игрока (или null = все как не собранные).
+ * Сортировка: сначала выпавшие персонажи (внутри — по рангу S_LIMITED -> S_STANDARD -> A),
+ * затем не выпавшие (так же по рангу).
  */
 function renderGallery(player) {
   // Фильтруем только S и A ранги (B не показываем)
   const visible = characters.filter(c => c.rank === "S_LIMITED" || c.rank === "S_STANDARD" || c.rank === "A");
 
-  // Сортировка: S_LIMITED -> S_STANDARD -> A, затем по имени
-  visible.sort((a, b) => RANK_ORDER[a.rank] - RANK_ORDER[b.rank] || a.name.localeCompare(b.name));
+  // Сортировка: выпавшие первыми, затем не выпавшие; внутри группы — по рангу и имени
+  visible.sort((a, b) => {
+    const countA = player ? countCharForPlayer(player, a.name) : 0;
+    const countB = player ? countCharForPlayer(player, b.name) : 0;
+    const ownedA = countA >= 1 ? 1 : 0;
+    const ownedB = countB >= 1 ? 1 : 0;
+    if (ownedA !== ownedB) return ownedB - ownedA; // выпавшие первыми
+    if (RANK_ORDER[a.rank] !== RANK_ORDER[b.rank]) return RANK_ORDER[a.rank] - RANK_ORDER[b.rank];
+    return a.name.localeCompare(b.name);
+  });
 
   galleryGrid.innerHTML = "";
   emptyMessage.style.display = visible.length === 0 ? "block" : "none";
@@ -244,7 +266,7 @@ function renderGallery(player) {
 
     let countBadgeHtml = "";
     if (isOwned) {
-      countBadgeHtml = `<span class="character-card__count-badge">x${count}</span>`;
+      countBadgeHtml = `<span class="character-card__count-badge">${formatCopyCount(count)}</span>`;
     }
 
     card.innerHTML = `
@@ -285,11 +307,13 @@ function renderPlayerProfile(name) {
     statPulls.textContent = player.stats.totalPulls || 0;
     statPity.textContent = player.pity100 || 0;
 
-    const owned = renderGallery(player);
-    const total = document.querySelectorAll("#galleryGrid .character-card").length;
+    const sLimitedCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED").length;
+    const sCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED" || normalizeRank(e.rank, e.kind) === "S_STANDARD").length;
+    const aCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "A").length;
 
-    statOwned.textContent = owned;
-    statTotal.textContent = total;
+    statSLimited.textContent = sLimitedCount;
+    statS.textContent = sCount;
+    statA.textContent = aCount;
 
     playerSummary.style.display = "flex";
     updateTagSelection(player.name);
