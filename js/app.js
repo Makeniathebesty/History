@@ -160,14 +160,15 @@ function renderPlayerPicker() {
   pickerEmpty.style.display = "none";
 
   players.forEach(p => {
-    // Количество S-ранга (S_LIMITED + S_STANDARD) для отображения в выпадающем списке
     const sCount = (p.stats.S_LIMITED || 0) + (p.stats.S_STANDARD || 0);
-    const sHtml = sCount > 0 ? `<span> | S: ${sCount}</span>` : "";
+    const aCount = p.stats.A || 0;
+    const sHtml = sCount > 0 ? ` <span class="stat-s">S:${sCount}</span>` : "";
+    const aHtml = aCount > 0 ? ` <span class="stat-a">A:${aCount}</span>` : "";
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "player-tag";
     tag.dataset.name = p.name;
-    tag.innerHTML = `${escapeHtml(p.name)}${sHtml}`;
+    tag.innerHTML = `${escapeHtml(p.name)}${sHtml}${aHtml}`;
     tag.title = `Круток: ${p.stats.totalPulls || 0}`;
     tag.addEventListener("click", () => {
       renderPlayerProfile(p.name);
@@ -328,11 +329,14 @@ function renderPlayerProfile(name) {
     setText(statPulls, player.stats.totalPulls || 0);
     setText(statPity, player.pity100 || 0);
 
-    const sCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED" || normalizeRank(e.rank, e.kind) === "S_STANDARD").length;
+    const sLimitedCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED").length;
+    const sStandardCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_STANDARD").length;
+    const sCount = sLimitedCount + sStandardCount;
     const aCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "A").length;
 
     renderGallery(player);
 
+    setText(statSLimited, sLimitedCount);
     setText(statS, sCount);
     setText(statA, aCount);
 
@@ -342,6 +346,7 @@ function renderPlayerProfile(name) {
     currentPlayer = null;
     setText(summaryName, name);
     setText(statPulls, "0");
+    setText(statSLimited, "0");
     setText(statS, "0");
     setText(statA, "0");
     setText(statPity, "0");

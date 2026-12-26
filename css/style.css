@@ -309,6 +309,16 @@ body {
   color: var(--color-text-muted);
 }
 
+.player-tag .stat-s {
+  color: var(--rank-S_STANDARD);
+  font-weight: 700;
+}
+
+.player-tag .stat-a {
+  color: var(--rank-A);
+  font-weight: 700;
+}
+
 .player-tag:hover {
   background: rgba(212, 175, 55, 0.1);
   color: var(--color-gold);
