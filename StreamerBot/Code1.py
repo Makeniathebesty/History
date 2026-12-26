@@ -7,8 +7,6 @@ using Newtonsoft.Json;
 public class CPHInline
 {
     private static readonly string DataPath = @"D:\TwitchGacha\SilverPalace\History\sp_gacha_data.json";
-
-    // Защита от одновременной записи (несколько зрителей в очереди)
     private static readonly object FileLock = new object();
 
     private sealed class UserData
@@ -16,6 +14,7 @@ public class CPHInline
         public int pity100 { get; set; }
         public List<string> history { get; set; }
         public Stats stats { get; set; }
+        public Dictionary<string, int> collection { get; set; }
         public List<Entry> entries { get; set; }
 
         public UserData()
@@ -23,6 +22,7 @@ public class CPHInline
             pity100 = 0;
             history = new List<string>();
             stats = new Stats();
+            collection = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             entries = new List<Entry>();
         }
     }
@@ -41,7 +41,8 @@ public class CPHInline
         public int pull { get; set; }
         public string rank { get; set; }
         public string name { get; set; }
-        public string kind { get; set; } // "UP" / "S" / "A" / "B"
+        public string kind { get; set; }
+        public string time { get; set; } // ISO-время крутки, например "2026-12-26 17:15:30"
     }
 
     public bool Execute()
@@ -55,7 +56,6 @@ public class CPHInline
                 return false;
             }
 
-            // pity100: приоритет нового аргумента, иначе считаем из left100
             int pity100;
             if (TryGetInt("pity100", out pity100))
             {
@@ -67,7 +67,8 @@ public class CPHInline
                 pity100 = Math.Max(0, 100 - left100);
             }
 
-            List<Entry> entries = ParseEntries(GetString("entriesJson"));
+            List<Entry> incomingEntries = ParseEntries(GetString("entriesJson"));
+            string rollTime = GetString("rollTime", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
 
             lock (FileLock)
             {
@@ -81,17 +82,24 @@ public class CPHInline
 
                 data.pity100 = pity100;
 
-                // Совместимость: если entriesJson не пришёл — разбираем history
-                if (entries.Count == 0)
+                if (incomingEntries.Count == 0)
                 {
                     List<Entry> legacy = ParseLegacyHistory(GetString("history"));
-                    if (legacy.Count > 0) entries = legacy;
+                    if (legacy.Count > 0) incomingEntries = legacy;
                 }
 
-                data.entries = entries;
-                data.history = BuildHistory(entries);
+                // Добавляем время к каждой новой записи
+                foreach (Entry e in incomingEntries)
+                {
+                    if (e != null && string.IsNullOrEmpty(e.time))
+                        e.time = rollTime;
+                }
+
+                MergeEntries(data.entries, incomingEntries);
+                RebuildCollection(data);
                 RecalculateStats(data);
 
+                data.history = BuildHistory(incomingEntries.Count > 0 ? incomingEntries : data.entries);
                 all[user] = data;
 
                 string json = JsonConvert.SerializeObject(all, Formatting.Indented);
@@ -100,7 +108,6 @@ public class CPHInline
                 File.Copy(tmp, DataPath, true);
                 File.Delete(tmp);
 
-                // Twitch-переменные (используются Code2.py)
                 CPH.SetTwitchUserVar(user, "sp_hasRolled", true, true);
                 CPH.SetTwitchUserVar(user, "sp_left100", Math.Max(0, 100 - pity100), true);
                 CPH.SetTwitchUserVar(user, "sp_history", data.history.Count > 0 ? string.Join(", ", data.history) : "пока нет", true);
@@ -115,7 +122,6 @@ public class CPHInline
         }
     }
 
-    // --- безопасный доступ к аргументам (не бросает исключение, если аргумент нет) ---
     private string GetString(string key, string fallback = "")
     {
         try
@@ -137,6 +143,82 @@ public class CPHInline
             return true;
         }
         catch { return false; }
+    }
+
+    private void MergeEntries(List<Entry> existing, List<Entry> incoming)
+    {
+        if (incoming == null || incoming.Count == 0) return;
+
+        var seen = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (Entry e in existing)
+        {
+            if (e == null) continue;
+            seen[$"{e.pull}|{e.name}"] = true;
+        }
+
+        foreach (Entry e in incoming)
+        {
+            if (e == null) continue;
+            string key = $"{e.pull}|{e.name}";
+            if (!seen.ContainsKey(key))
+            {
+                existing.Add(e);
+                seen[key] = true;
+            }
+        }
+    }
+
+    private void RebuildCollection(UserData data)
+    {
+        if (data.entries == null) return;
+        data.collection.Clear();
+        foreach (Entry e in data.entries)
+        {
+            if (e == null || string.IsNullOrEmpty(e.name)) continue;
+            string normName = e.name.Trim();
+            if (!data.collection.ContainsKey(normName))
+                data.collection[normName] = 0;
+            data.collection[normName]++;
+        }
+    }
+
+    private void RecalculateStats(UserData data)
+    {
+        int sLimited = 0, sStandard = 0, a = 0, b = 0;
+        if (data.entries != null)
+        {
+            foreach (Entry e in data.entries)
+            {
+                if (e == null || string.IsNullOrEmpty(e.rank)) continue;
+                switch (e.rank.ToUpperInvariant())
+                {
+                    case "S":
+                        if (e.kind != null && e.kind.Equals("UP", StringComparison.OrdinalIgnoreCase)) sLimited++;
+                        else sStandard++;
+                        break;
+                    case "A": a++; break;
+                    case "B": b++; break;
+                }
+            }
+        }
+        data.stats.S_LIMITED = sLimited;
+        data.stats.S_STANDARD = sStandard;
+        data.stats.A = a;
+        data.stats.B = b;
+        data.stats.totalPulls = data.entries.Count;
+    }
+
+    private List<string> BuildHistory(List<Entry> entries)
+    {
+        var result = new List<string>();
+        if (entries == null) return result;
+        foreach (Entry e in entries)
+        {
+            if (e == null || string.IsNullOrEmpty(e.name)) continue;
+            string tag = e.rank == "S" ? (e.kind == "UP" ? "UP" : "S") : e.rank;
+            result.Add($"[{e.pull}/100] {e.name} ({tag})");
+        }
+        return result;
     }
 
     private List<Entry> ParseEntries(string raw)
@@ -192,47 +274,10 @@ public class CPHInline
                 name = name.Substring(0, paren).Trim();
             }
 
-            result.Add(new Entry { pull = pull, rank = rank, name = name, kind = kind });
+            result.Add(new Entry { pull = pull, rank = rank, name = name, kind = kind, time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") });
         }
 
         return result;
-    }
-
-    private List<string> BuildHistory(List<Entry> entries)
-    {
-        var result = new List<string>();
-        foreach (Entry e in entries)
-        {
-            if (e == null || string.IsNullOrEmpty(e.name)) continue;
-            string tag = e.rank == "S" ? (e.kind == "UP" ? "UP" : "S") : e.rank;
-            result.Add($"[{e.pull}/100] {e.name} ({tag})");
-        }
-        return result;
-    }
-
-    private void RecalculateStats(UserData data)
-    {
-        int sLimited = 0, sStandard = 0, a = 0, b = 0;
-
-        foreach (Entry e in data.entries)
-        {
-            if (e == null || string.IsNullOrEmpty(e.rank)) continue;
-            switch (e.rank.ToUpperInvariant())
-            {
-                case "S":
-                    if (e.kind != null && e.kind.Equals("UP", StringComparison.OrdinalIgnoreCase)) sLimited++;
-                    else sStandard++;
-                    break;
-                case "A": a++; break;
-                case "B": b++; break;
-            }
-        }
-
-        data.stats.S_LIMITED = sLimited;
-        data.stats.S_STANDARD = sStandard;
-        data.stats.A = a;
-        data.stats.B = b;
-        data.stats.totalPulls = data.entries.Count;
     }
 
     private Dictionary<string, UserData> LoadAll()
@@ -267,6 +312,7 @@ public class CPHInline
             if (kv.Value.history == null) kv.Value.history = new List<string>();
             if (kv.Value.entries == null) kv.Value.entries = new List<Entry>();
             if (kv.Value.stats == null) kv.Value.stats = new Stats();
+            if (kv.Value.collection == null) kv.Value.collection = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         }
         return all;
     }

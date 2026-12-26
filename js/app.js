@@ -9,7 +9,7 @@
    - Сетка: сначала S-ранг, затем A-ранг, B-ранги не показываются
    - Карточка владельца: цветная + рамка по редкости + бейдж количества
    - Карточка не владельца: grayscale + opacity 0.45, без бейджа
-   - Сводка игрока: Ник, Всего круток, Собрано X из Y
+   - Сводка игрока: Ник, Всего круток, Получено S (Лимит), Получено S, Получено A, Счетчик Гаранта
    - Регистр имён и ников игнорируется (case-insensitive)
    ===================================================================== */
 
@@ -89,8 +89,14 @@ async function loadData() {
         pull: e.pull,
         rank: normalizeRank(e.rank, e.kind),
         name: String(e.name || "").trim(),
-        kind: String(e.kind || "").trim()
+        kind: String(e.kind || "").trim(),
+        time: String(e.time || "") // время крутки
       }));
+
+      // Находим время последнего крута
+      const lastTime = entries.length > 0
+        ? entries.reduce((max, e) => (e.time > max ? e.time : max), "")
+        : "";
 
       return {
         id: nick.toLowerCase(),
@@ -104,12 +110,18 @@ async function loadData() {
           S_STANDARD: p.stats?.S_STANDARD || 0
         },
         entries: entries,
+        lastTime: lastTime, // время последнего крута для сортировки
         lastUpdated: "—"
       };
     });
 
-    // Сортируем игроков по алфавиту (без учёта регистра)
-    players.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    // Сортируем игроков: сначала те кто недавно крутил (по lastTime), затем по алфавиту
+    players.sort((a, b) => {
+      if (a.lastTime && b.lastTime) {
+        if (b.lastTime !== a.lastTime) return b.lastTime.localeCompare(a.lastTime); // новые первыми
+      }
+      return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+    });
 
     // Рендерим панель ников
     renderPlayerPicker();
@@ -131,7 +143,7 @@ async function loadData() {
     }
   } catch (err) {
     console.error("Ошибка загрузки данных:", err);
-    galleryGrid.innerHTML = `<p class="empty-message">Ошибка загрузки данных: ${escapeHtml(err.message)}</p>`;
+    if (galleryGrid) galleryGrid.innerHTML = `<p class="empty-message">Ошибка загрузки данных: ${escapeHtml(err.message)}</p>`;
   }
 }
 
@@ -148,10 +160,14 @@ function renderPlayerPicker() {
   pickerEmpty.style.display = "none";
 
   players.forEach(p => {
+    // Количество S-ранга (S_LIMITED + S_STANDARD) для отображения в выпадающем списке
+    const sCount = (p.stats.S_LIMITED || 0) + (p.stats.S_STANDARD || 0);
+    const sHtml = sCount > 0 ? `<span> | S: ${sCount}</span>` : "";
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "player-tag";
-    tag.textContent = `${p.name}`;
+    tag.dataset.name = p.name;
+    tag.innerHTML = `${escapeHtml(p.name)}${sHtml}`;
     tag.title = `Круток: ${p.stats.totalPulls || 0}`;
     tag.addEventListener("click", () => {
       renderPlayerProfile(p.name);
@@ -169,7 +185,7 @@ function renderPlayerPicker() {
 function updateTagSelection(activeName) {
   const tags = pickerTags.querySelectorAll(".player-tag");
   tags.forEach(tag => {
-    if (tag.textContent.toLowerCase() === activeName.toLowerCase()) {
+    if (tag.dataset.name.toLowerCase() === activeName.toLowerCase()) {
       tag.classList.add("player-tag--active");
     } else {
       tag.classList.remove("player-tag--active");
@@ -312,13 +328,11 @@ function renderPlayerProfile(name) {
     setText(statPulls, player.stats.totalPulls || 0);
     setText(statPity, player.pity100 || 0);
 
-    const sLimitedCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED").length;
     const sCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED" || normalizeRank(e.rank, e.kind) === "S_STANDARD").length;
     const aCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "A").length;
 
     renderGallery(player);
 
-    setText(statSLimited, sLimitedCount);
     setText(statS, sCount);
     setText(statA, aCount);
 
@@ -328,7 +342,6 @@ function renderPlayerProfile(name) {
     currentPlayer = null;
     setText(summaryName, name);
     setText(statPulls, "0");
-    setText(statSLimited, "0");
     setText(statS, "0");
     setText(statA, "0");
     setText(statPity, "0");

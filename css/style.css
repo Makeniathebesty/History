@@ -304,6 +304,11 @@ body {
   width: 100%;
 }
 
+.player-tag span {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
 .player-tag:hover {
   background: rgba(212, 175, 55, 0.1);
   color: var(--color-gold);
