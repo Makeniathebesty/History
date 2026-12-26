@@ -311,6 +311,8 @@ function renderPlayerProfile(name) {
     const sCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED" || normalizeRank(e.rank, e.kind) === "S_STANDARD").length;
     const aCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "A").length;
 
+    const owned = renderGallery(player);
+
     statSLimited.textContent = sLimitedCount;
     statS.textContent = sCount;
     statA.textContent = aCount;
@@ -321,8 +323,9 @@ function renderPlayerProfile(name) {
     currentPlayer = null;
     summaryName.textContent = name;
     statPulls.textContent = "0";
-    statOwned.textContent = "0";
-    statTotal.textContent = document.querySelectorAll("#galleryGrid .character-card").length || characters.filter(c => c.rank !== "B").length;
+    statSLimited.textContent = "0";
+    statS.textContent = "0";
+    statA.textContent = "0";
     statPity.textContent = "0";
 
     renderGallery(null);
