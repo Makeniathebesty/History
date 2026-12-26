@@ -95,6 +95,9 @@ public class CPHInline
                         e.time = rollTime;
                 }
 
+                // Увеличиваем общий счётчик круток на 1 за каждую крутку (независимо от ранга)
+                data.stats.totalPulls++;
+
                 MergeEntries(data.entries, incomingEntries);
                 RebuildCollection(data);
                 RecalculateStats(data);
@@ -205,7 +208,8 @@ public class CPHInline
         data.stats.S_STANDARD = sStandard;
         data.stats.A = a;
         data.stats.B = b;
-        data.stats.totalPulls = data.entries.Count;
+        // totalPulls не перезаписываем из entries.Count, т.к. B-крутки не пишутся в entries
+        // totalPulls уже увеличен на 1 в Execute() за каждую крутку
     }
 
     private List<string> BuildHistory(List<Entry> entries)
