@@ -504,7 +504,7 @@
     ]
   },
   "miquaell": {
-    "pity100": 25,
+    "pity100": 0,
     "history": [
       "[16/100] Гуча (A)",
       "[17/100] Мотив (B)",
@@ -586,5 +586,53 @@
         "kind": "B"
       }
     ]
+  },
+  "stragobor": {
+    "pity100": 0,
+    "history": [],
+    "stats": {
+      "S_LIMITED": 0,
+      "S_STANDARD": 0,
+      "A": 0,
+      "B": 0,
+      "totalPulls": 0
+    },
+    "entries": []
+  },
+  "korakloda": {
+    "pity100": 0,
+    "history": [],
+    "stats": {
+      "S_LIMITED": 0,
+      "S_STANDARD": 0,
+      "A": 0,
+      "B": 0,
+      "totalPulls": 0
+    },
+    "entries": []
+  },
+  "be_souli": {
+    "pity100": 0,
+    "history": [],
+    "stats": {
+      "S_LIMITED": 0,
+      "S_STANDARD": 0,
+      "A": 0,
+      "B": 0,
+      "totalPulls": 0
+    },
+    "entries": []
+  },
+  "n1k1sh": {
+    "pity100": 0,
+    "history": [],
+    "stats": {
+      "S_LIMITED": 0,
+      "S_STANDARD": 0,
+      "A": 0,
+      "B": 0,
+      "totalPulls": 0
+    },
+    "entries": []
   }
 }

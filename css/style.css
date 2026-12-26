@@ -429,8 +429,8 @@ body {
 }
 
 /* Кадр по редкости */
-.character-card--S_LIMITED { border-color: #ff8c00; }   /* оранжевая — как у стандарта */
-.character-card--S_STANDARD { border-color: #d4af37; }  /* золотая — как у лимитки */
+.character-card--S_LIMITED { border-color: #ff8c00; }   /* оранжевая */
+.character-card--S_STANDARD { border-color: #d4af37; }  /* золотая */
 .character-card--A { border-color: var(--rank-A); }
 .character-card--B { border-color: var(--rank-B); }
 
