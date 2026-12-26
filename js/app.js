@@ -1,6 +1,7 @@
 /* =====================================================================
    Silver Palace — Галерея персонажей (JS)
-   - Загружает data/characters.json и data/players.json
+   - Загружает data/characters.json (список всех персонажей с иконками)
+   - Загружает sp_gacha_data.json?t=... (реальные данные Streamer.bot, без кэша)
    - Панель "Выбрать Игрока" с выпадающим списком всех игроков
    - Клик на ник загружает коллекцию + history.pushState (?user=ник)
    - Параметр URL ?user=ник загружает профиль при открытии
@@ -9,6 +10,7 @@
    - Карточка владельца: цветная + рамка по редкости + бейдж количества
    - Карточка не владельца: grayscale + opacity 0.45, без бейджа
    - Сводка игрока: Ник, Всего круток, Собрано X из Y
+   - Регистр имён и ников игнорируется (case-insensitive)
    ===================================================================== */
 
 const RANK_ORDER = { S_LIMITED: 0, S_STANDARD: 1, A: 2, B: 3 };
@@ -19,8 +21,22 @@ const RANK_LABEL = {
   B: "B"
 };
 
-let characters = [];
-let players = [];
+// Нормализация ранга из sp_gacha_data.json (учитываем особые случаи: rank="S", kind="UP")
+function normalizeRank(rawRank, rawKind) {
+  const r = String(rawRank || "").toUpperCase().trim();
+  const k = String(rawKind || "").toUpperCase().trim();
+
+  if (r === "S" && k === "UP") return "S_LIMITED";
+  if (r === "S_LIMITED") return "S_LIMITED";
+  if (r === "S_STANDARD") return "S_STANDARD";
+  if (r === "S" && k !== "UP") return "S_STANDARD";
+  if (r === "A") return "A";
+  if (r === "B") return "B";
+  return r || "B";
+}
+
+let characters = []; // мастер-список из characters.json
+let players = [];    // построен из sp_gacha_data.json
 let currentPlayer = null;
 
 // DOM
@@ -50,18 +66,44 @@ let pickerOpen = false;
 
 async function loadData() {
   try {
-    const [charsResp, playersResp] = await Promise.all([
-      fetch("data/characters.json"),
-      fetch("data/players.json")
-    ]);
+    // Мастер-список персонажей (иконки, описания, ранги)
+    const charsResp = await fetch("data/characters.json");
     if (!charsResp.ok) throw new Error("Не удалось загрузить characters.json");
-    if (!playersResp.ok) throw new Error("Не удалось загрузить players.json");
-
     characters = await charsResp.json();
-    players = await playersResp.json();
 
-    // Сортируем игроков по алфавиту
-    players.sort((a, b) => a.name.localeCompare(b.name));
+    // Реальные данные Streamer.bot с анти-кэшем
+    const rawResp = await fetch(`sp_gacha_data.json?t=${Date.now()}`);
+    if (!rawResp.ok) throw new Error("Не удалось загрузить sp_gacha_data.json");
+    const rawData = await rawResp.json();
+
+    // Строим список игроков из ключей sp_gacha_data.json
+    players = Object.keys(rawData).map(nick => {
+      const p = rawData[nick];
+      const entries = (p.entries || []).map(e => ({
+        pull: e.pull,
+        rank: normalizeRank(e.rank, e.kind),
+        name: String(e.name || "").trim(),
+        kind: String(e.kind || "").trim()
+      }));
+
+      return {
+        id: nick.toLowerCase(),
+        name: nick,
+        pity100: p.pity100 || 0,
+        stats: {
+          totalPulls: p.stats?.totalPulls || entries.length,
+          A: p.stats?.A || 0,
+          B: p.stats?.B || 0,
+          S_LIMITED: p.stats?.S_LIMITED || 0,
+          S_STANDARD: p.stats?.S_STANDARD || 0
+        },
+        entries: entries,
+        lastUpdated: "—"
+      };
+    });
+
+    // Сортируем игроков по алфавиту (без учёта регистра)
+    players.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 
     // Рендерим панель ников
     renderPlayerPicker();
@@ -121,7 +163,7 @@ function renderPlayerPicker() {
 function updateTagSelection(activeName) {
   const tags = pickerTags.querySelectorAll(".player-tag");
   tags.forEach(tag => {
-    if (tag.textContent === activeName) {
+    if (tag.textContent.toLowerCase() === activeName.toLowerCase()) {
       tag.classList.add("player-tag--active");
     } else {
       tag.classList.remove("player-tag--active");
@@ -151,13 +193,36 @@ function closePicker() {
 }
 
 /**
+ * Найти игрока по нику (case-insensitive).
+ */
+function findPlayer(name) {
+  return players.find(p => p.name.toLowerCase() === String(name).toLowerCase()) || null;
+}
+
+/**
+ * Найти персонажа в мастере по имени (case-insensitive).
+ */
+function findCharacterByName(name) {
+  return characters.find(c => c.name.toLowerCase() === String(name).toLowerCase()) || null;
+}
+
+/**
+ * Считать, сколько раз персонаж выпал у игрока (учитывая дубликаты, case-insensitive).
+ */
+function countCharForPlayer(player, charName) {
+  if (!player || !player.entries) return 0;
+  const target = String(charName).toLowerCase().trim();
+  return player.entries.filter(e => e.name.toLowerCase() === target).length;
+}
+
+/**
  * Отрисовать сетку персонажей для конкретного игрока (или null = все как не собранные).
  */
 function renderGallery(player) {
   // Фильтруем только S и A ранги (B не показываем)
   const visible = characters.filter(c => c.rank === "S_LIMITED" || c.rank === "S_STANDARD" || c.rank === "A");
 
-  // Сортировка: S_LIMITED -> S_STANDARD -> A
+  // Сортировка: S_LIMITED -> S_STANDARD -> A, затем по имени
   visible.sort((a, b) => RANK_ORDER[a.rank] - RANK_ORDER[b.rank] || a.name.localeCompare(b.name));
 
   galleryGrid.innerHTML = "";
@@ -252,21 +317,6 @@ function clearSearch() {
     renderPlayerProfile(players[0].name);
     history.replaceState(null, "", `?user=${encodeURIComponent(players[0].name)}`);
   }
-}
-
-/**
- * Возвращает объект игрока по нику (из players.json) или null.
- */
-function findPlayer(name) {
-  return players.find(p => p.name.toLowerCase() === name.toLowerCase()) || null;
-}
-
-/**
- * Считает, сколько раз персонаж выпал у игрока (по entries).
- */
-function countCharForPlayer(player, charName) {
-  if (!player || !player.entries) return 0;
-  return player.entries.filter(e => e.name.toLowerCase() === charName.toLowerCase()).length;
 }
 
 // События

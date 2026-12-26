@@ -1,11 +1,71 @@
 [
   {
+    "id": "motiv",
+    "name": "Мотив",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив4.png",
+    "description": "Персонаж B-ранга, часто выпадает при крутке гачи.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "susan",
+    "name": "Сьюзен",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Сьюзен.png",
+    "description": "Персонаж A-ранга, редкое выпадение.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "kordelia",
+    "name": "Корделия",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Корделия.png",
+    "description": "Персонаж A-ранга, редкое выпадение.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "kapitan_babah",
+    "name": "Капитан Бабах",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Капитан бабах.png",
+    "description": "Персонаж A-ранга, редкое выпадение.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
     "id": "zolushka",
     "name": "Золушка",
     "rank": "S_LIMITED",
     "kind": "S_LIMITED",
     "icon": "assets/icons/CharAva/S_Rank_Limited/Золушка.png",
     "description": "Лимитированный персонаж S-ранга. Очень редкое выпадение.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "alf",
+    "name": "Альф",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Альф.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "argos",
+    "name": "Аргос",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Аргос.png",
+    "description": "Персонаж A-ранга.",
     "totalPulls": 0,
     "owners": []
   },
@@ -68,56 +128,6 @@
     "description": "Персонаж A-ранга.",
     "totalPulls": 0,
     "owners": []
-  },
-  {
-    "id": "alf",
-    "name": "Альф",
-    "rank": "A",
-    "kind": "A",
-    "icon": "assets/icons/CharAva/A_Rank/Альф.png",
-    "description": "Персонаж A-ранга.",
-    "totalPulls": 0,
-    "owners": []
-  },
-  {
-    "id": "susan",
-    "name": "Сьюзен",
-    "rank": "A",
-    "kind": "A",
-    "icon": "assets/icons/CharAva/A_Rank/Сьюзен.png",
-    "description": "Персонаж A-ранга, редкое выпадение.",
-    "totalPulls": 2,
-    "owners": ["deeen7", "agent_vutukislogo"]
-  },
-  {
-    "id": "argos",
-    "name": "Аргос",
-    "rank": "A",
-    "kind": "A",
-    "icon": "assets/icons/CharAva/A_Rank/Аргос.png",
-    "description": "Персонаж A-ранга.",
-    "totalPulls": 0,
-    "owners": []
-  },
-  {
-    "id": "kapitan_babah",
-    "name": "Капитан бабах",
-    "rank": "A",
-    "kind": "A",
-    "icon": "assets/icons/CharAva/A_Rank/Капитан бабах.png",
-    "description": "Персонаж A-ранга, редкое выпадение.",
-    "totalPulls": 1,
-    "owners": ["bystryj_novichok"]
-  },
-  {
-    "id": "kordelia",
-    "name": "Корделия",
-    "rank": "A",
-    "kind": "A",
-    "icon": "assets/icons/CharAva/A_Rank/Корделия.png",
-    "description": "Персонаж A-ранга, редкое выпадение.",
-    "totalPulls": 2,
-    "owners": ["aleksyei", "reime322"]
   },
   {
     "id": "fey",
@@ -205,16 +215,6 @@
     "rank": "B",
     "kind": "B",
     "icon": "assets/icons/CharAva/B_Rank/Воук.png",
-    "description": "Персонаж B-ранга.",
-    "totalPulls": 0,
-    "owners": []
-  },
-  {
-    "id": "motiv4",
-    "name": "Мотив4",
-    "rank": "B",
-    "kind": "B",
-    "icon": "assets/icons/CharAva/B_Rank/Мотив4.png",
     "description": "Персонаж B-ранга.",
     "totalPulls": 0,
     "owners": []
