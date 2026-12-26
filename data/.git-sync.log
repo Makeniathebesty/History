@@ -1,0 +1,5 @@
+[26.12.2026 14:44:09,00] git add data/players.json 
+fatal: not a git repository (or any of the parent directories): .git
+[26.12.2026 14:44:09,03] git commit -m "update stats" 
+fatal: not a git repository (or any of the parent directories): .git
+[26.12.2026 14:44:09,05] коммит пропущен (нет изменений или ошибка коммита

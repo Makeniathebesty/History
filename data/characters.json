@@ -1,0 +1,362 @@
+[
+  {
+    "id": "zolushka",
+    "name": "Золушка",
+    "rank": "S_LIMITED",
+    "kind": "S_LIMITED",
+    "icon": "assets/icons/CharAva/S_Rank_Limited/Золушка.png",
+    "description": "Лимитированный персонаж S-ранга. Очень редкое выпадение.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "reks",
+    "name": "Рекс",
+    "rank": "S_STANDARD",
+    "kind": "S_STANDARD",
+    "icon": "assets/icons/CharAva/S_Rank/Рекс.png",
+    "description": "Персонаж S-ранга, стандартный пул.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "morgayn",
+    "name": "Моргейн",
+    "rank": "S_STANDARD",
+    "kind": "S_STANDARD",
+    "icon": "assets/icons/CharAva/S_Rank/Моргейн.png",
+    "description": "Персонаж S-ранга, стандартный пул.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "gratsiya",
+    "name": "Грация",
+    "rank": "S_STANDARD",
+    "kind": "S_STANDARD",
+    "icon": "assets/icons/CharAva/S_Rank/Грация.png",
+    "description": "Персонаж S-ранга, стандартный пул.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "tinsli",
+    "name": "Тинсли",
+    "rank": "S_STANDARD",
+    "kind": "S_STANDARD",
+    "icon": "assets/icons/CharAva/S_Rank/Тинсли.png",
+    "description": "Персонаж S-ранга, стандартный пул.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "sinthiya",
+    "name": "Синтия",
+    "rank": "S_STANDARD",
+    "kind": "S_STANDARD",
+    "icon": "assets/icons/CharAva/S_Rank/Синтия.png",
+    "description": "Персонаж S-ранга, стандартный пул.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "bentam",
+    "name": "Бентам",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Бентам.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "alf",
+    "name": "Альф",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Альф.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "susan",
+    "name": "Сьюзен",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Сьюзен.png",
+    "description": "Персонаж A-ранга, редкое выпадение.",
+    "totalPulls": 2,
+    "owners": ["deeen7", "agent_vutukislogo"]
+  },
+  {
+    "id": "argos",
+    "name": "Аргос",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Аргос.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "kapitan_babah",
+    "name": "Капитан бабах",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Капитан бабах.png",
+    "description": "Персонаж A-ранга, редкое выпадение.",
+    "totalPulls": 1,
+    "owners": ["bystryj_novichok"]
+  },
+  {
+    "id": "kordelia",
+    "name": "Корделия",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Корделия.png",
+    "description": "Персонаж A-ранга, редкое выпадение.",
+    "totalPulls": 2,
+    "owners": ["aleksyei", "reime322"]
+  },
+  {
+    "id": "fey",
+    "name": "Фэй",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Фэй.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "firtto",
+    "name": "Фирто",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Фирто.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "grimm",
+    "name": "Гримм",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Гримм.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "gucha",
+    "name": "Гуча",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Гуча.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "lorin",
+    "name": "Лорин",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Лорин.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "scink",
+    "name": "Сцинк",
+    "rank": "A",
+    "kind": "A",
+    "icon": "assets/icons/CharAva/A_Rank/Сцинк.png",
+    "description": "Персонаж A-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "gariya",
+    "name": "Гарпия",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Гарпия.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "katana",
+    "name": "Катана",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Катана.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "vauk",
+    "name": "Воук",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Воук.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv4",
+    "name": "Мотив4",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив4.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv5",
+    "name": "Мотив5",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив5.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv6",
+    "name": "Мотив6",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив6.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv7",
+    "name": "Мотив7",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив7.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv8",
+    "name": "Мотив8",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив8.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv9",
+    "name": "Мотив9",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив9.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv10",
+    "name": "Мотив10",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив10.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv11",
+    "name": "Мотив11",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив11.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv12",
+    "name": "Мотив12",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив12.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv13",
+    "name": "Мотив13",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив13.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv14",
+    "name": "Мотив14",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив14.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv15",
+    "name": "Мотив15",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив15.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv16",
+    "name": "Мотив16",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив16.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv17",
+    "name": "Мотив17",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив17.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  },
+  {
+    "id": "motiv18",
+    "name": "Мотив18",
+    "rank": "B",
+    "kind": "B",
+    "icon": "assets/icons/CharAva/B_Rank/Мотив18.png",
+    "description": "Персонаж B-ранга.",
+    "totalPulls": 0,
+    "owners": []
+  }
+]
