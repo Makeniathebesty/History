@@ -50,13 +50,16 @@ const emptyMessage = document.getElementById("emptyMessage");
 const galleryTitle = document.getElementById("galleryTitle");
 const btnClearSearch = document.getElementById("btnClearSearch");
 
+// Безопасный помощник: получаем элемент или null (не падаем)
+function el(id) { return document.getElementById(id); }
+
 // Сводка
-const summaryName = document.getElementById("summaryName");
-const statPulls = document.getElementById("statPulls");
-const statSLimited = document.getElementById("statSLimited");
-const statS = document.getElementById("statS");
-const statA = document.getElementById("statA");
-const statPity = document.getElementById("statPity");
+const summaryName = el("summaryName");
+const statPulls = el("statPulls");
+const statSLimited = el("statSLimited");
+const statS = el("statS");
+const statA = el("statA");
+const statPity = el("statPity");
 
 // Создаём overlay для закрытия панели при клике снаружи
 const overlay = document.createElement("div");
@@ -247,8 +250,10 @@ function renderGallery(player) {
     return a.name.localeCompare(b.name);
   });
 
+  if (!galleryGrid || !emptyMessage || !galleryTitle) return;
+
   galleryGrid.innerHTML = "";
-  emptyMessage.style.display = visible.length === 0 ? "block" : "none";
+  setDisplay(emptyMessage, visible.length === 0 ? "block" : "none");
 
   if (visible.length === 0) return;
 
@@ -303,39 +308,39 @@ function renderPlayerProfile(name) {
 
   if (player) {
     currentPlayer = player;
-    summaryName.textContent = player.name;
-    statPulls.textContent = player.stats.totalPulls || 0;
-    statPity.textContent = player.pity100 || 0;
+    setText(summaryName, player.name);
+    setText(statPulls, player.stats.totalPulls || 0);
+    setText(statPity, player.pity100 || 0);
 
     const sLimitedCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED").length;
     const sCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "S_LIMITED" || normalizeRank(e.rank, e.kind) === "S_STANDARD").length;
     const aCount = player.entries.filter(e => normalizeRank(e.rank, e.kind) === "A").length;
 
-    const owned = renderGallery(player);
+    renderGallery(player);
 
-    statSLimited.textContent = sLimitedCount;
-    statS.textContent = sCount;
-    statA.textContent = aCount;
+    setText(statSLimited, sLimitedCount);
+    setText(statS, sCount);
+    setText(statA, aCount);
 
-    playerSummary.style.display = "flex";
+    setDisplay(playerSummary, "flex");
     updateTagSelection(player.name);
   } else {
     currentPlayer = null;
-    summaryName.textContent = name;
-    statPulls.textContent = "0";
-    statSLimited.textContent = "0";
-    statS.textContent = "0";
-    statA.textContent = "0";
-    statPity.textContent = "0";
+    setText(summaryName, name);
+    setText(statPulls, "0");
+    setText(statSLimited, "0");
+    setText(statS, "0");
+    setText(statA, "0");
+    setText(statPity, "0");
 
     renderGallery(null);
-    playerSummary.style.display = "flex";
+    setDisplay(playerSummary, "flex");
     updateTagSelection("");
   }
 }
 
 function clearSearch() {
-  playerSummary.style.display = "none";
+  setDisplay(playerSummary, "none");
   currentPlayer = null;
   renderGallery(null);
   updateTagSelection("");
@@ -347,12 +352,12 @@ function clearSearch() {
 }
 
 // События
-btnOpenPicker.addEventListener("click", (e) => {
+btnOpenPicker?.addEventListener("click", (e) => {
   e.stopPropagation();
   togglePicker();
 });
 
-overlay.addEventListener("click", closePicker);
+overlay?.addEventListener("click", closePicker);
 
 // Закрыть при нажатии Escape
 document.addEventListener("keydown", (e) => {
@@ -361,8 +366,8 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Сброс
-btnClearSearch.addEventListener("click", clearSearch);
+// Сброс (кнопка удалена из разметки — но если когда-нибудь вернётся, будет работать)
+btnClearSearch?.addEventListener("click", clearSearch);
 
 // Запуск
 loadData();
@@ -376,4 +381,14 @@ function escapeHtml(text) {
 
 function escapeAttr(text) {
   return escapeHtml(text).replace(/"/g, "&quot;");
+}
+
+// Безопасно устанавливаем текст, только если элемент существует
+function setText(element, value) {
+  if (element) element.textContent = value;
+}
+
+// Безопасно устанавливаем display, только если элемент существует
+function setDisplay(element, value) {
+  if (element) element.style.display = value;
 }
