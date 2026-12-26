@@ -3,3 +3,13 @@ fatal: not a git repository (or any of the parent directories): .git
 [26.12.2026 14:44:09,03] git commit -m "update stats" 
 fatal: not a git repository (or any of the parent directories): .git
 [26.12.2026 14:44:09,05] коммит пропущен (нет изменений или ошибка коммита
+[26.12.2026 15:24:01,29] git add data/players.json 
+warning: in the working copy of 'data/players.json', LF will be replaced by CRLF the next time Git touches it
+[26.12.2026 15:24:01,34] git commit -m "update stats" 
+[main 88d548f] update stats
+ 1 file changed, 204 insertions(+), 113 deletions(-)
+[26.12.2026 15:24:01,53] коммит выполнен успешно 
+[26.12.2026 15:24:01,53] git push 
+To https://github.com/Makeniathebesty/History.git
+   32ccc31..88d548f  main -> main
+[26.12.2026 15:24:01,53]push выполнен успешно 

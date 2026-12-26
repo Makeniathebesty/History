@@ -17,26 +17,18 @@
         </div>
       </div>
 
-      <div class="search-bar">
-        <label for="userSearch" class="visually-hidden">Ник зрителя Twitch</label>
-        <input type="text" id="userSearch" placeholder="Ник зрителя Twitch…" />
-        <button id="btnSearch" class="btn-search">Найти</button>
-      </div>
-
       <div class="player-picker">
-        <label for="playerList" class="visually-hidden">Список игроков</label>
-        <div class="picker-header">
-          <span class="picker-title">Игроки:</span>
-          <div class="picker-count" id="pickerCount"></div>
+        <button id="btnOpenPicker" class="picker-toggle">Выбрать Игрока <span class="picker-arrow">▼</span></button>
+        <div class="picker-panel" id="pickerPanel">
+          <div class="picker-tags" id="pickerTags"></div>
+          <p id="pickerEmpty" class="picker-empty">Игроки не найдены.</p>
         </div>
-        <div class="picker-tags" id="pickerTags"></div>
-        <p id="pickerEmpty" class="picker-empty">Игроки не найдены.</p>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Сводка по игроку (показывается после выбора) -->
+    <!-- Сводка по игрока -->
     <section class="player-summary" id="playerSummary" style="display:none;">
       <div class="summary-card">
         <div class="summary-avatar" id="summaryAvatar">?</div>

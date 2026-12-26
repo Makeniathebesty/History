@@ -207,42 +207,73 @@ body {
   border: 0;
 }
 
-/* ===== Player picker (список ников игроков) ===== */
+/* ===== Player picker (выпадающий список игроков) ===== */
 .player-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  min-width: 220px;
-  max-width: 320px;
+  position: relative;
+  display: inline-block;
 }
 
-.picker-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.picker-title {
-  font-size: 0.85rem;
+.picker-toggle {
+  background: linear-gradient(135deg, var(--color-gold), #b8860b);
+  color: #000;
+  border: none;
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: var(--color-silver);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
 }
 
-.picker-count {
-  font-size: 0.8rem;
-  color: var(--color-gold);
+.picker-toggle:hover {
+  background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+.picker-toggle--active {
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+}
+
+.picker-arrow {
+  margin-left: 0.4rem;
+  font-size: 0.7em;
+}
+
+.picker-panel {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  width: 260px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 100;
+  display: none; /* скрыто по умолчанию */
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideDown 0.2s ease;
+}
+
+.picker-panel--open {
+  display: flex;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .picker-tags {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  max-height: 240px;
+  flex-direction: column;
+  gap: 0;
+  max-height: 340px;
   overflow-y: auto;
-  padding-right: 0.4rem;
 }
 
 /* Скроллбар панели */
@@ -261,47 +292,44 @@ body {
 }
 
 .player-tag {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
-  padding: 0.45rem 0.7rem;
-  border-radius: 30px;
-  font-size: 0.85rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: var(--transition);
-  white-space: nowrap;
-  user-select: none;
+  text-align: left;
+  width: 100%;
 }
 
 .player-tag:hover {
-  border-color: var(--color-gold);
-  color: var(--color-gold);
   background: rgba(212, 175, 55, 0.1);
+  color: var(--color-gold);
 }
 
 .player-tag--active {
-  border-color: var(--color-gold);
-  color: var(--color-gold);
   background: rgba(212, 175, 55, 0.15);
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
-}
-
-.player-tag--empty {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.player-tag--empty:hover {
-  border-color: var(--color-border);
-  color: var(--color-text);
-  background: var(--color-card);
+  color: var(--color-gold);
+  border-left: 3px solid var(--color-gold);
+  padding-left: 0.7rem;
 }
 
 .picker-empty {
   font-size: 0.9rem;
   color: var(--color-text-muted);
   font-style: italic;
-  margin: 0;
+  margin: 1rem;
+  text-align: center;
+}
+
+/* Закрыть выпадающий список при клике снаружи */
+.picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
 }
 
 /* ===== Player summary ===== */

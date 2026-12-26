@@ -1,8 +1,7 @@
 /* =====================================================================
    Silver Palace — Галерея персонажей (JS)
    - Загружает data/characters.json и data/players.json
-   - Поиск по нику Twitch + кнопка "Найти"
-   - Панель ников игроков с живым поиском
+   - Панель "Выбрать Игрока" с выпадающим списком всех игроков
    - Клик на ник загружает коллекцию + history.pushState (?user=ник)
    - Параметр URL ?user=ник загружает профиль при открытии
    - Без ?user= — открывается первый игрок из списка (по алфавиту)
@@ -25,16 +24,15 @@ let players = [];
 let currentPlayer = null;
 
 // DOM
-const userSearch = document.getElementById("userSearch");
-const btnSearch = document.getElementById("btnSearch");
-const btnClearSearch = document.getElementById("btnClearSearch");
+const btnOpenPicker = document.getElementById("btnOpenPicker");
+const pickerPanel = document.getElementById("pickerPanel");
+const pickerTags = document.getElementById("pickerTags");
+const pickerEmpty = document.getElementById("pickerEmpty");
 const playerSummary = document.getElementById("playerSummary");
 const galleryGrid = document.getElementById("galleryGrid");
 const emptyMessage = document.getElementById("emptyMessage");
 const galleryTitle = document.getElementById("galleryTitle");
-const pickerTags = document.getElementById("pickerTags");
-const pickerCount = document.getElementById("pickerCount");
-const pickerEmpty = document.getElementById("pickerEmpty");
+const btnClearSearch = document.getElementById("btnClearSearch");
 
 // Сводка
 const summaryName = document.getElementById("summaryName");
@@ -42,6 +40,13 @@ const statPulls = document.getElementById("statPulls");
 const statOwned = document.getElementById("statOwned");
 const statTotal = document.getElementById("statTotal");
 const statPity = document.getElementById("statPity");
+
+// Создаём overlay для закрытия панели при клике снаружи
+const overlay = document.createElement("div");
+overlay.className = "picker-overlay";
+document.body.appendChild(overlay);
+
+let pickerOpen = false;
 
 async function loadData() {
   try {
@@ -66,15 +71,12 @@ async function loadData() {
     const urlUser = urlParams.get("user");
 
     if (urlUser) {
-      userSearch.value = decodeURIComponent(urlUser);
       renderPlayerProfile(urlUser);
     } else {
       // Автооткрытие первого игрока из списка
       if (players.length > 0) {
-        const firstPlayer = players[0].name;
-        userSearch.value = firstPlayer;
-        history.replaceState(null, "", `?user=${encodeURIComponent(firstPlayer)}`);
-        renderPlayerProfile(firstPlayer);
+        renderPlayerProfile(players[0].name);
+        history.replaceState(null, "", `?user=${encodeURIComponent(players[0].name)}`);
       } else {
         renderGallery(null);
       }
@@ -86,11 +88,10 @@ async function loadData() {
 }
 
 /**
- * Отрисовать панель тегов с никами игроков.
+ * Отрисовать панель тегов со всеми игроками.
  */
 function renderPlayerPicker() {
   pickerTags.innerHTML = "";
-  pickerCount.textContent = `(${players.length})`;
 
   if (players.length === 0) {
     pickerEmpty.style.display = "block";
@@ -102,13 +103,13 @@ function renderPlayerPicker() {
     const tag = document.createElement("button");
     tag.type = "button";
     tag.className = "player-tag";
-    tag.textContent = `${p.name} (${p.stats.totalPulls || 0})`;
+    tag.textContent = `${p.name}`;
     tag.title = `Круток: ${p.stats.totalPulls || 0}`;
     tag.addEventListener("click", () => {
-      userSearch.value = p.name;
       renderPlayerProfile(p.name);
       history.pushState(null, "", `?user=${encodeURIComponent(p.name)}`);
       updateTagSelection(p.name);
+      closePicker();
     });
     pickerTags.appendChild(tag);
   });
@@ -120,7 +121,7 @@ function renderPlayerPicker() {
 function updateTagSelection(activeName) {
   const tags = pickerTags.querySelectorAll(".player-tag");
   tags.forEach(tag => {
-    if (tag.textContent.startsWith(activeName)) {
+    if (tag.textContent === activeName) {
       tag.classList.add("player-tag--active");
     } else {
       tag.classList.remove("player-tag--active");
@@ -129,39 +130,24 @@ function updateTagSelection(activeName) {
 }
 
 /**
- * Фильтрация панель ников по тексту поиска (живой поиск).
+ * Открыть/закрыть выпадающий список игроков.
  */
-function filterPlayerPicker(query) {
-  const q = query.toLowerCase().trim();
-  const tags = pickerTags.querySelectorAll(".player-tag");
-  let visibleCount = 0;
-
-  tags.forEach(tag => {
-    const name = tag.textContent.toLowerCase();
-    if (q === "" || name.includes(q)) {
-      tag.style.display = "block";
-      visibleCount++;
-    } else {
-      tag.style.display = "none";
-    }
-  });
-
-  pickerEmpty.style.display = visibleCount === 0 && q !== "" ? "block" : "none";
+function togglePicker() {
+  pickerOpen = !pickerOpen;
+  if (pickerOpen) {
+    pickerPanel.classList.add("picker-panel--open");
+    overlay.style.display = "block";
+    btnOpenPicker.classList.add("picker-toggle--active");
+  } else {
+    closePicker();
+  }
 }
 
-/**
- * Возвращает объект игрока по нику (из players.json) или null.
- */
-function findPlayer(name) {
-  return players.find(p => p.name.toLowerCase() === name.toLowerCase()) || null;
-}
-
-/**
- * Считает, сколько раз персонаж выпал у игрока (по entries).
- */
-function countCharForPlayer(player, charName) {
-  if (!player || !player.entries) return 0;
-  return player.entries.filter(e => e.name.toLowerCase() === charName.toLowerCase()).length;
+function closePicker() {
+  pickerOpen = false;
+  pickerPanel.classList.remove("picker-panel--open");
+  overlay.style.display = "none";
+  btnOpenPicker.classList.remove("picker-toggle--active");
 }
 
 /**
@@ -257,37 +243,45 @@ function renderPlayerProfile(name) {
 }
 
 function clearSearch() {
-  userSearch.value = "";
   playerSummary.style.display = "none";
   currentPlayer = null;
   renderGallery(null);
   updateTagSelection("");
-  filterPlayerPicker("");
   history.replaceState(null, "", window.location.pathname);
+  if (players.length > 0) {
+    renderPlayerProfile(players[0].name);
+    history.replaceState(null, "", `?user=${encodeURIComponent(players[0].name)}`);
+  }
 }
 
-// Поиск по кнопке
-btnSearch.addEventListener("click", () => {
-  const name = userSearch.value.trim();
-  if (!name) return;
-  renderPlayerProfile(name);
-  history.pushState(null, "", `?user=${encodeURIComponent(name)}`);
+/**
+ * Возвращает объект игрока по нику (из players.json) или null.
+ */
+function findPlayer(name) {
+  return players.find(p => p.name.toLowerCase() === name.toLowerCase()) || null;
+}
+
+/**
+ * Считает, сколько раз персонаж выпал у игрока (по entries).
+ */
+function countCharForPlayer(player, charName) {
+  if (!player || !player.entries) return 0;
+  return player.entries.filter(e => e.name.toLowerCase() === charName.toLowerCase()).length;
+}
+
+// События
+btnOpenPicker.addEventListener("click", (e) => {
+  e.stopPropagation();
+  togglePicker();
 });
 
-// Поиск по Enter
-userSearch.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    const name = userSearch.value.trim();
-    if (!name) return;
-    renderPlayerProfile(name);
-    history.pushState(null, "", `?user=${encodeURIComponent(name)}`);
+overlay.addEventListener("click", closePicker);
+
+// Закрыть при нажатии Escape
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && pickerOpen) {
+    closePicker();
   }
-});
-
-// Живой поиск по панели ников при вводе в строку поиска
-userSearch.addEventListener("input", () => {
-  filterPlayerPicker(userSearch.value);
 });
 
 // Сброс
